@@ -11,7 +11,7 @@ type ServiceProps = {
   service: ServiceAtom;
 };
 
-type ConnectorPosition = {
+export type ConnectorPosition = {
   x: number;
   y: number;
 };
@@ -51,7 +51,7 @@ function Service({ service }: ServiceProps) {
     });
   };
 
-  const handleLeftClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleLeftClick = () => {
     setSelectedItem({ item: service, type: "service" });
   };
 
@@ -96,9 +96,34 @@ function Service({ service }: ServiceProps) {
     };
   }, [selectedItem, selectedItem?.item.id, service.id]);
 
+  useEffect(() => {
+    if (!serviceRef.current) return;
+    setConnectorPositions([
+      {
+        x: serviceRef.current.clientLeft - 20,
+        y: serviceRef.current.clientTop + serviceRef.current.offsetHeight / 2,
+      },
+      {
+        x: serviceRef.current.clientLeft + serviceRef.current.offsetWidth / 2,
+        y: serviceRef.current.clientTop - 20,
+      },
+      {
+        x: serviceRef.current.clientLeft + serviceRef.current.offsetWidth + 10,
+        y: serviceRef.current.clientTop + serviceRef.current.offsetHeight / 2,
+      },
+      {
+        x: serviceRef.current.clientLeft + serviceRef.current.offsetWidth / 2,
+        y: serviceRef.current.clientTop + serviceRef.current.offsetHeight + 10,
+      },
+    ]);
+  }, [servicePosition]);
+
   return (
     <motion.div
       drag
+      onDrag={(e, info) => {
+        setservicePosition(info.point);
+      }}
       dragMomentum={false}
       ref={serviceRef}
       initial={{ scale: 0, opacity: 0, filter: "blur(30px)" }}

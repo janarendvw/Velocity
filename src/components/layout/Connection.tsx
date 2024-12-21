@@ -10,7 +10,6 @@ function Connection({ source, target }: ConnectionProps) {
   const pathD = `M ${source.connector.x} ${source.connector.y} L ${target.connector.x} ${target.connector.y}`;
 
   return (
-    <svg className="absolute left-0 top-0 w-full h-full pointer-events-none">
       <motion.path
         style={{ willChange: "stroke-dashoffset" }}
         d={pathD}
@@ -28,7 +27,6 @@ function Connection({ source, target }: ConnectionProps) {
         exit={{ pathLength: 0 }}
         transition={{ duration: 0.4, ease: "easeInOut" }}
       />
-    </svg>
   );
 }
 

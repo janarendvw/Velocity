@@ -17,8 +17,10 @@ export function useHandleConnectorClick() {
         item,
         connector,
       });
+    } else if (tempConnection.item.id === item.id) {
+      // Klik op dezelfde connector: annuleer de tijdelijke verbinding
+      setTempConnection(null);
     } else {
-      // Tweede klik: maak de verbinding
       const newConnection: ConnectionAtom = {
         connectionID: `${tempConnection.connector.id}-${connector.id}`,
         source: tempConnection,
