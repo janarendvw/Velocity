@@ -1,73 +1,41 @@
 import { useAtom } from "jotai";
-import { AnimatePresence } from "motion/react";
-import React, { useEffect, useRef } from "react";
-import { connectionsAtom } from "../../state/atoms/connections_atom";
-import { ServiceAtom, servicesAtom } from "../../state/atoms/services_atom";
-import { systemAtom } from "../../state/atoms/system_atom";
-import { VolumesAtom, volumesAtom } from "../../state/atoms/volumes_atom";
-import Service from "../service/Service";
-import Volume from "../volume/Volume";
-import Connection from "./Connection";
-import TempConnection from "./TempConnection";
+import { LayoutGroup } from "motion/react";
+import React, { useRef } from "react";
+import { edgesAtom } from "../../atoms/edges_atom";
+import { createNodeAtom, nodesAtom } from "../../atoms/nodes_atom";
+import Edge from "../Edge";
+import Node from "../node/Node";
 
 function Grid() {
-  const [system, setSystem] = useAtom(systemAtom);
-  const [services, setservices] = useAtom(servicesAtom);
-  const [volumes, setvolumes] = useAtom(volumesAtom);
-  const [connections] = useAtom(connectionsAtom);
   const gridRef = useRef<HTMLDivElement>(null);
-
-  const handleGridClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (e.ctrlKey) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const newservice: ServiceAtom = {
-        id: Date.now() + "service",
-        name: "REEE",
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        image: "nginx/nginx:latest",
-      };
-      setservices((prevservices) => {
-        const updatedservices = [...prevservices, newservice];
-        setSystem((prevSystem) => ({
-          ...prevSystem,
-          services: updatedservices,
-        }));
-        return updatedservices;
-      });
-    }
-    if (e.shiftKey) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const newvolume: VolumesAtom = {
-        id: Date.now() + "volume",
-        name: "Volume",
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-      };
-      setvolumes((prevvolumes) => {
-        const updatedvolumes = [...prevvolumes, newvolume];
-        setSystem((prevSystem) => ({
-          ...prevSystem,
-          volumes: updatedvolumes,
-        }));
-        return updatedvolumes;
-      });
-    }
-  };
-
   const handleGridContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
   };
 
-  useEffect(() => {}, [system.services]);
+  const [nodes] = useAtom(nodesAtom);
+  const [edges] = useAtom(edgesAtom);
+  const [, createNewNode] = useAtom(createNodeAtom);
+
+  const handleDoubleClick = (e: React.MouseEvent) => {
+    if (!gridRef.current) return;
+    const { x, y } = gridRef.current.getBoundingClientRect();
+    const nodeX = e.clientX - x;
+    const nodeY = e.clientY - y;
+    createNewNode({
+      x: nodeX,
+      y: nodeY,
+      type: "service",
+      child: { image: "nginx/nginx:latest" },
+    });
+  };
 
   return (
     <>
       <div
-        onClick={handleGridClick}
+        onDoubleClick={handleDoubleClick}
         onContextMenu={handleGridContextMenu}
         ref={gridRef}
-        className="relative w-full h-full border border-white/20 bg-gradient-to-br bg-gray-900 overflow-hidden rounded" 
+        className="relative w-full h-full border border-white/20 bg-gradient-to-br bg-zinc-900 overflow-hidden rounded-lg"
       >
         <div
           className="w-full h-full rounded-2xl absolute left-0 top-0"
@@ -78,15 +46,28 @@ function Grid() {
           }}
         />
 
-        <AnimatePresence>
-          {services.map((service) => (
-            <Service key={service.id} service={service} />
+        <LayoutGroup>
+          {nodes.map((node) => (
+            <Node key={node.id} id={node.id} />
           ))}
-          {volumes.map((volume) => (
-            <Volume key={volume.id} volume={volume} />
-          ))}
-        </AnimatePresence>
+        </LayoutGroup>
 
+        <svg
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            pointerEvents: "none",
+            width: "100%",
+            height: "100%",
+            zIndex: 1,
+          }}
+          className="animate-dash"
+        >
+          {edges.map((edge) => (
+            <Edge key={edge.id} id={edge.id} />
+          ))}
+        </svg>
         <div className="text-white/40 absolute bottom-4 left-4">
           <span className="bg-blue-500/20 text-blue-500 px-1 rounded">
             SERVICE
@@ -98,19 +79,6 @@ function Grid() {
           = SHIFT + CLICK
         </div>
       </div>
-
-      <svg className="absolute w-full h-full pointer-events-none">
-        <AnimatePresence>
-          {connections.map((connection) => (
-            <Connection
-              key={connection.connectionID}
-              source={connection.source}
-              target={connection.target}
-            />
-          ))}{" "}
-          <TempConnection />
-        </AnimatePresence>
-      </svg>
     </>
   );
 }

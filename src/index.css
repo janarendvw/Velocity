@@ -1,3 +1,16 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@keyframes movingDashArray {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-dash {
+  will-change: stroke-dashoffset;
+  stroke-dasharray: 5 10;
+  stroke-dashoffset: 30;
+  animation: movingDashArray 3s linear infinite;
+}
