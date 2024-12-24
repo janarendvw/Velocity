@@ -76,7 +76,7 @@ const Node: React.FC<NodeProps> = ({ id }) => {
         top: node.y,
         zIndex: 10,
       }}
-      className="shadow-md w-56 bg-zinc-900/60 border border-white/10 rounded-xl backdrop-blur-sm cursor-grab text-white"
+      className="shadow-md w-64 h-fit bg-zinc-900/60 border border-white/10 rounded-xl backdrop-blur-sm cursor-grab text-white"
     >
       {node.type === "service" ? (
         <Service node={node} />

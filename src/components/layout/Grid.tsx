@@ -5,6 +5,7 @@ import { edgesAtom } from "../../atoms/edges_atom";
 import { createNodeAtom, nodesAtom } from "../../atoms/nodes_atom";
 import Edge from "../Edge";
 import Node from "../node/Node";
+import SwapViewButton from "./SwapViewButton";
 
 function Grid() {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -35,7 +36,7 @@ function Grid() {
         onDoubleClick={handleDoubleClick}
         onContextMenu={handleGridContextMenu}
         ref={gridRef}
-        className="relative w-full h-full border border-white/20 bg-gradient-to-br bg-zinc-900 overflow-hidden rounded-lg"
+        className="relative w-full h-full border border-white/20 bg-gradient-to-br bg-zinc-900 gap-4 overflow-hidden rounded-lg"
       >
         <div
           className="w-full h-full rounded-2xl absolute left-0 top-0"
@@ -69,14 +70,7 @@ function Grid() {
           ))}
         </svg>
         <div className="text-white/40 absolute bottom-4 left-4">
-          <span className="bg-blue-500/20 text-blue-500 px-1 rounded">
-            SERVICE
-          </span>{" "}
-          = CTRL + CLICK <br />{" "}
-          <span className="bg-amber-500/20 text-amber-500 px-1 rounded">
-            VOLUME
-          </span>{" "}
-          = SHIFT + CLICK
+          <SwapViewButton />
         </div>
       </div>
     </>

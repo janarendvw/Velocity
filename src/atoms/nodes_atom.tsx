@@ -1,7 +1,26 @@
 import { atom } from "jotai";
 
-type Service = {
+type healthcheck = {
+  test: string;
+  interval: string;
+  timeout: string;
+  retries: string;
+  startPeriod: string;
+};
+
+export type ServiceType = {
   image?: string;
+  "container_name"?: string;
+  restart?: string;
+  "depends_on"?: string[];
+  expose?: string[];
+  networks?: string;
+  volumes?: string[];
+  environment?: [{}];
+  command?: string[];
+  ports?: string[];
+  healthcheck?: healthcheck;
+  deploy?: string;
 };
 
 type Volume = {
@@ -9,15 +28,15 @@ type Volume = {
   driver?: string;
 };
 
-export interface NodeType {
+export type NodeType = {
   id: string;
   name: string;
   x: number;
   y: number;
   ports?: string[];
-  child?: Service & Volume;
+  child?: ServiceType & Volume;
   type: "service" | "volume";
-}
+};
 
 export const nodesAtom = atom<NodeType[]>([
   {
@@ -26,7 +45,27 @@ export const nodesAtom = atom<NodeType[]>([
     x: 50,
     y: 50,
     type: "service",
-    child: { image: "nginx/nginx:latest" },
+    child: {
+      image: "nginx/nginx:latest",
+      "container_name": "nginx",
+      restart: "always",
+      ports: ["80:80"],
+      expose: ["3000"],
+      "depends_on": ["service-2"],
+      healthcheck: {
+        test: "CMD-SHELL curl -f http://localhost || exit 1",
+        interval: "30s",
+        timeout: "30s",
+        retries: "3",
+        startPeriod: "40s",
+      },
+      deploy: "replicas=5",
+      environment: [{
+        "DATABASE_URL": "postgres://postgres:postgres@db:5432/postgres",
+      }],
+      volumes: ["/data"],
+      networks: "network-1",
+    },
   },
   {
     id: "node-2",
@@ -51,7 +90,11 @@ export const nodesAtom = atom<NodeType[]>([
     x: 850,
     y: 450,
     type: "service",
-    child: { image: "nginx/nginx:latest" },
+    child: {
+      image: "nginx/nginx:latest",
+      "container_name": "reee",
+      restart: "always",
+    },
   },
 ]);
 
@@ -86,7 +129,7 @@ export const createNodeAtom = atom(
       x: number;
       y: number;
       type: "service" | "volume";
-      child: Service & Volume;
+      child: ServiceType & Volume;
     }
   ) => {
     const currentNodes = get(nodesAtom);

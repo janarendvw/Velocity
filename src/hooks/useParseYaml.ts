@@ -1,12 +1,15 @@
 import { useAtom } from "jotai";
 import jsyaml from "js-yaml";
-import { nodesAtom } from "../atoms/nodes_atom";
+import { nodesAtom, ServiceType } from "../atoms/nodes_atom";
 
 export const useParseYaml = () => {
-  const [nodes] = useAtom(nodesAtom);
+  const [nodes, setNodes] = useAtom(nodesAtom);
+
   const parseYaml = (yamlString: string) => {
     const parsedYaml = jsyaml.load(yamlString) as {
-      services: { [key: string]: { image: string | undefined; ports?: any } };
+      services: {
+        [key: string]: ServiceType;
+      };
       volumes: {
         [key: string]: {
           mountPath: string | undefined;
@@ -14,29 +17,97 @@ export const useParseYaml = () => {
         };
       };
     };
-    const services = Object.entries(parsedYaml.services).map(
-      ([name, service]) => {
+
+    // Transform services
+    const parsedServices = Object.entries(parsedYaml.services).map(
+      ([name, parsedService]) => {
         const node = nodes.find((node) => node.name === name);
+        if (node) {
+          // Update existing node
+          return {
+            ...node,
+            ports: parsedService.ports,
+            child: {
+              image: parsedService.image,
+              "container_name": parsedService["container_name"],
+              "depends_on": parsedService["depends_on"],
+              restart: parsedService.restart,
+              expose: parsedService.expose,
+              healthcheck: parsedService.healthcheck,
+              deploy: parsedService.deploy,
+              // environment: parsedService.environment,
+              volumes: parsedService.volumes,
+              networks: parsedService.networks,
+            },
+          };
+        } else {
+          // Create a new node for non-existing service
+          return {
+            name,
+            id: name,
+            type: "service" as const,
+            ports: parsedService.ports,
+            child: {
+              image: parsedService.image,
+              "container_name": parsedService["container_name"],
+              "depends_on": parsedService["depends_on"],
+              restart: parsedService.restart,
+              expose: parsedService.expose,
+              healthcheck: parsedService.healthcheck,
+              deploy: parsedService.deploy,
+              // environment: parsedService.environment,
+              volumes: parsedService.volumes,
+              networks: parsedService.networks,
+            },
+            x: 0, // Default x position
+            y: 0, // Default y position
+          };
+        }
+      }
+    );
+
+    // Transform volumes
+    const volumes = Object.entries(parsedYaml.volumes).map(([name, volume]) => {
+      const node = nodes.find((node) => node.name === name);
+      if (node) {
+        // Update existing node
         return {
           ...node,
           child: {
-            image: service.image,
-            ports: service.ports,
+            mountPath: volume.mountPath,
+            driver: volume.driver,
           },
         };
+      } else {
+        // Create a new node for non-existing volume
+        return {
+          name,
+          id: `volume-${nodes.length}`,
+          type: "volume" as const,
+          child: {
+            mountPath: volume.mountPath ?? "",
+            driver: volume.driver ?? "",
+          },
+          x: 0, // Default x position
+          y: 0, // Default y position
+        };
       }
-    );
-    const volumes = Object.entries(parsedYaml.volumes).map(([name, volume]) => {
-      const node = nodes.find((node) => node.name === name);
-      return {
-        ...node,
-        child: {
-          mountPath: volume.mountPath,
-          driver: volume.driver,
-        },
-      };
     });
-    return { services, volumes };
+
+    // Update the nodes atom with new nodes
+    setNodes((prevNodes) => {
+      const updatedNodes = [
+        ...prevNodes.filter((node) =>
+          [...parsedServices, ...volumes].some((n) => n.name === node.name)
+        ),
+        ...parsedServices.filter((s) => !prevNodes.some((n) => n.name === s.name)),
+        ...volumes.filter((v) => !prevNodes.some((n) => n.name === v.name)),
+      ];
+      return updatedNodes;
+    });
+
+    return { services: parsedServices, volumes };
   };
+
   return { parseYaml };
 };

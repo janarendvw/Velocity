@@ -1,21 +1,30 @@
 import { useAtomValue } from "jotai";
 import yaml from "js-yaml";
-import { nodesAtom } from "../atoms/nodes_atom";
+import { nodesAtom, NodeType } from "../atoms/nodes_atom";
 
 export const useGenerateYaml = () => {
   const nodes = useAtomValue(nodesAtom); // Alleen lezen, geen setter nodig
-  const services = nodes.filter((node) => node.type === "service");
-  const volumes = nodes.filter((node) => node.type === "volume");
+  const services = nodes.filter((node) => node.type === "service") as NodeType[];
+  const volumes = nodes.filter((node) => node.type === "volume") as NodeType[];
 
   // Maak een object met servicenaam als sleutel
   const servicesObject = services.reduce(
     (
-      acc: { [key: string]: { image: string | undefined; ports?: any } },
+      acc: { [key: string]: any},
       service
     ) => {
       acc[service.name] = {
         image: service.child?.image,
         ports: service.ports,
+        "container_name": service.child?.["container_name"],
+        "depends_on": service.child?.["depends_on"],
+        restart: service.child?.restart,
+        expose: service.child?.expose,
+        healthcheck: service.child?.healthcheck,
+        deploy: service.child?.deploy,
+        environment: service.child?.environment,
+        volumes: service.child?.volumes,
+        networks: service.child?.networks,
       };
       return acc;
     },
