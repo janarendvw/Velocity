@@ -15,9 +15,6 @@ const Edge: React.FC<EdgeProps> = ({ id }) => {
   const volumeEdgeColor = "#FFAA55";
   const serviceEdgeColor = "#55FFAA";
 
-  const volumeGlow = "drop-shadow(0 0 5px #FFAA55)";
-  const serviceGlow = "drop-shadow(0 0 5px #55FFAA)";
-
   const edge = edges.find((e) => e.id === id);
   if (!edge) return null;
 
@@ -27,9 +24,9 @@ const Edge: React.FC<EdgeProps> = ({ id }) => {
   if (!fromNode || !toNode) return null;
 
   const x1 = fromNode.x;
-  const y1 = fromNode.y + 70;
+  const y1 = fromNode.y;
   const x2 = toNode.x;
-  const y2 = toNode.y + 70;
+  const y2 = toNode.y;
 
   return (
     <>

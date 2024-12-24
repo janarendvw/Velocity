@@ -1,14 +1,16 @@
 import { useAtom } from "jotai";
 import { ChevronsLeftRightEllipsis, Network } from "lucide-react";
 import { motion } from "motion/react";
-import React from "react";
+import React, { useLayoutEffect } from "react";
 import {
   deleteNodeAtom,
   nodesAtom,
   selectedNodeAtom,
   setSelectedNodeAtom,
   updateNodePositionAtom,
+  updateNodeSizeAtom,
 } from "../../atoms/nodes_atom";
+import { viewAtom } from "../../atoms/view_atom";
 import { useAddEdge } from "../../hooks/useAddEdge";
 import Service from "./partials/Service";
 import Volume from "./partials/Volume";
@@ -21,7 +23,9 @@ const Node: React.FC<NodeProps> = ({ id }) => {
   const handleNodeClick = useAddEdge();
   const nodeRef = React.useRef<HTMLDivElement>(null);
   const [nodes] = useAtom(nodesAtom);
+  const [view] = useAtom(viewAtom);
   const [, updateNodePosition] = useAtom(updateNodePositionAtom);
+  const [, updateNodeSize] = useAtom(updateNodeSizeAtom);
   const [, deleteNode] = useAtom(deleteNodeAtom);
   const [, selectNode] = useAtom(setSelectedNodeAtom);
   const [selectedNode] = useAtom(selectedNodeAtom);
@@ -57,6 +61,16 @@ const Node: React.FC<NodeProps> = ({ id }) => {
   const handleDelete = () => {
     deleteNode(node.id);
   };
+
+  useLayoutEffect(() => {
+    if (!nodeRef.current) return;
+    const rect = nodeRef.current.getBoundingClientRect();
+    updateNodeSize({
+      id: node.id,
+      width: rect.width,
+      height: rect.height,
+    });
+  }, [view.view]);
 
   return (
     <motion.div

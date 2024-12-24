@@ -10,9 +10,9 @@ type healthcheck = {
 
 export type ServiceType = {
   image?: string;
-  "container_name"?: string;
+  container_name?: string;
   restart?: string;
-  "depends_on"?: string[];
+  depends_on?: string[];
   expose?: string[];
   networks?: string;
   volumes?: string[];
@@ -33,8 +33,10 @@ export type NodeType = {
   name: string;
   x: number;
   y: number;
+  width?: number;
+  height?: number;
   ports?: string[];
-  child?: ServiceType & Volume;
+  data?: ServiceType & Volume;
   type: "service" | "volume";
 };
 
@@ -45,13 +47,13 @@ export const nodesAtom = atom<NodeType[]>([
     x: 50,
     y: 50,
     type: "service",
-    child: {
+    data: {
       image: "nginx/nginx:latest",
-      "container_name": "nginx",
+      container_name: "nginx",
       restart: "always",
       ports: ["80:80"],
       expose: ["3000"],
-      "depends_on": ["service-2"],
+      depends_on: ["service-2"],
       healthcheck: {
         test: "CMD-SHELL curl -f http://localhost || exit 1",
         interval: "30s",
@@ -60,9 +62,11 @@ export const nodesAtom = atom<NodeType[]>([
         startPeriod: "40s",
       },
       deploy: "replicas=5",
-      environment: [{
-        "DATABASE_URL": "postgres://postgres:postgres@db:5432/postgres",
-      }],
+      environment: [
+        {
+          DATABASE_URL: "postgres://postgres:postgres@db:5432/postgres",
+        },
+      ],
       volumes: ["/data"],
       networks: "network-1",
     },
@@ -73,7 +77,7 @@ export const nodesAtom = atom<NodeType[]>([
     x: 250,
     y: 150,
     type: "service",
-    child: { image: "nginx/nginx:latest" },
+    data: { image: "nginx/nginx:latest" },
     ports: ["80:80"],
   },
   {
@@ -82,7 +86,7 @@ export const nodesAtom = atom<NodeType[]>([
     x: 650,
     y: 350,
     type: "volume",
-    child: { mountPath: "/data", driver: "local" },
+    data: { mountPath: "/data", driver: "local" },
   },
   {
     id: "node-5",
@@ -90,9 +94,9 @@ export const nodesAtom = atom<NodeType[]>([
     x: 850,
     y: 450,
     type: "service",
-    child: {
+    data: {
       image: "nginx/nginx:latest",
-      "container_name": "reee",
+      container_name: "reee",
       restart: "always",
     },
   },
@@ -115,6 +119,17 @@ export const updateNodePositionAtom = atom(
   }
 );
 
+export const updateNodeSizeAtom = atom(
+  null,
+  (get, set, { id, width, height }: { id: string; width: number; height: number }) => {
+    const currentNodes = get(nodesAtom);
+    const updatedNodes = currentNodes.map((node) =>
+      node.id === id ? { ...node, width, height } : node
+    );
+    set(nodesAtom, updatedNodes);
+  }
+);
+
 export const createNodeAtom = atom(
   null,
   (
@@ -124,18 +139,18 @@ export const createNodeAtom = atom(
       x,
       y,
       type,
-      child,
+      data,
     }: {
       x: number;
       y: number;
       type: "service" | "volume";
-      child: ServiceType & Volume;
+      data: ServiceType & Volume;
     }
   ) => {
     const currentNodes = get(nodesAtom);
     const id = Date.now().toString() + Math.random().toString();
     const name = `${type}-${currentNodes.length + 1}`;
-    const newNode = { id, name, x, y, type, child };
+    const newNode = { id, name, x, y, type, data };
     set(nodesAtom, [...currentNodes, newNode]);
   }
 );
@@ -165,7 +180,7 @@ export const updateNodePropertyAtom = atom(
     if (key === "image" || key === "mountPath" || key === "driver") {
       const updatedNodes = currentNodes.map((node) =>
         node.id === id
-          ? { ...node, child: { ...node.child, [key]: value } }
+          ? { ...node, data: { ...node.data, [key]: value } }
           : node
       );
       set(nodesAtom, updatedNodes);

@@ -62,11 +62,11 @@ function Service({ node }: ServiceProps) {
             }}
             className="flex-1 px-6 pb-4 pt-2 grid grid-cols-[min-content_1fr] items-center gap-y-3 gap-x-2"
           >
-            {node.child?.["container_name"] && (
+            {node.data?.["container_name"] && (
               <>
                 <Tag size={16} className="stroke-purple-500" />
                 <code className="text-sm rounded text-purple-500 flex items-center gap-1">
-                  {node.child["container_name"]}
+                  {node.data["container_name"]}
                 </code>
               </>
             )}
@@ -75,7 +75,7 @@ function Service({ node }: ServiceProps) {
               type="text"
               onMouseDown={(e) => e.stopPropagation()}
               className="text-sm text-emerald-300 font-mono flex items-center bg-transparent rounded w-full"
-              value={node.child?.image}
+              value={node.data?.image}
               onChange={(e) =>
                 updateNodeProperty({
                   id: node.id,
@@ -84,19 +84,19 @@ function Service({ node }: ServiceProps) {
                 })
               }
             />
-            {node.child?.restart && (
+            {node.data?.restart && (
               <>
                 <RotateCcw size={16} className="stroke-green-500" />
                 <code className="text-sm rounded text-green-500 flex items-center gap-1">
-                  {node.child.restart}
+                  {node.data.restart}
                 </code>
               </>
             )}
-            {node.child?.expose && (
+            {node.data?.expose && (
               <>
                 <EthernetPort size={16} className="stroke-lime-500" />
                 <code className="text-sm rounded text-lime-500 flex items-center gap-1">
-                  {node.child.expose.join(", ")}
+                  {node.data.expose.join(", ")}
                 </code>
               </>
             )}
@@ -110,7 +110,7 @@ function Service({ node }: ServiceProps) {
               </>
             )
           } */}
-            {node.child?.healthcheck && (
+            {node.data?.healthcheck && (
               <>
                 <Activity size={16} className="stroke-rose-500" />
                 <code className="text-sm rounded text-rose-500 flex items-center gap-1">
@@ -118,19 +118,19 @@ function Service({ node }: ServiceProps) {
                 </code>
               </>
             )}
-            {node.child?.deploy && (
+            {node.data?.deploy && (
               <>
                 <Rocket size={16} className="stroke-orange-500" />
                 <code className="text-sm rounded text-orange-500 flex items-center gap-1">
-                  {node.child.deploy}
+                  {node.data.deploy}
                 </code>
               </>
             )}
-            {node.child?.environment && (
+            {node.data?.environment && (
               <>
                 <Backpack size={16} className="stroke-fuchsia-500" />
                 <code className="text-sm rounded text-fuchsia-500 flex items-center gap-1">
-                  {node.child.environment.map((env, index) => (
+                  {node.data.environment.map((env, index) => (
                     <span key={index} className="flex items-center gap-1">
                       {Object.keys(env)}: {Object.values(env)}
                     </span>
@@ -138,19 +138,19 @@ function Service({ node }: ServiceProps) {
                 </code>
               </>
             )}
-            {node.child?.volumes && (
+            {node.data?.volumes && (
               <>
                 <Server size={16} className="stroke-amber-500" />
                 <pre className="text-sm rounded text-amber-500 flex items-center gap-1 text-ellipsis line-clamp-1">
-                  {node.child.volumes}
+                  {node.data.volumes}
                 </pre>
               </>
             )}
-            {node.child?.networks && (
+            {node.data?.networks && (
               <>
                 <Waypoints size={16} className="stroke-pink-600" />
                 <code className="text-sm rounded text-pink-600 flex items-center gap-1">
-                  {node.child.networks}
+                  {node.data.networks}
                 </code>
               </>
             )}

@@ -27,7 +27,7 @@ export const useParseYaml = () => {
           return {
             ...node,
             ports: parsedService.ports,
-            child: {
+            data: {
               image: parsedService.image,
               "container_name": parsedService["container_name"],
               "depends_on": parsedService["depends_on"],
@@ -47,7 +47,7 @@ export const useParseYaml = () => {
             id: name,
             type: "service" as const,
             ports: parsedService.ports,
-            child: {
+            data: {
               image: parsedService.image,
               "container_name": parsedService["container_name"],
               "depends_on": parsedService["depends_on"],
@@ -73,7 +73,7 @@ export const useParseYaml = () => {
         // Update existing node
         return {
           ...node,
-          child: {
+          data: {
             mountPath: volume.mountPath,
             driver: volume.driver,
           },
@@ -84,7 +84,7 @@ export const useParseYaml = () => {
           name,
           id: `volume-${nodes.length}`,
           type: "volume" as const,
-          child: {
+          data: {
             mountPath: volume.mountPath ?? "",
             driver: volume.driver ?? "",
           },

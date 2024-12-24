@@ -4,27 +4,26 @@ import { nodesAtom, NodeType } from "../atoms/nodes_atom";
 
 export const useGenerateYaml = () => {
   const nodes = useAtomValue(nodesAtom); // Alleen lezen, geen setter nodig
-  const services = nodes.filter((node) => node.type === "service") as NodeType[];
+  const services = nodes.filter(
+    (node) => node.type === "service"
+  ) as NodeType[];
   const volumes = nodes.filter((node) => node.type === "volume") as NodeType[];
 
   // Maak een object met servicenaam als sleutel
   const servicesObject = services.reduce(
-    (
-      acc: { [key: string]: any},
-      service
-    ) => {
+    (acc: { [key: string]: any }, service) => {
       acc[service.name] = {
-        image: service.child?.image,
+        image: service.data?.image,
         ports: service.ports,
-        "container_name": service.child?.["container_name"],
-        "depends_on": service.child?.["depends_on"],
-        restart: service.child?.restart,
-        expose: service.child?.expose,
-        healthcheck: service.child?.healthcheck,
-        deploy: service.child?.deploy,
-        environment: service.child?.environment,
-        volumes: service.child?.volumes,
-        networks: service.child?.networks,
+        container_name: service.data?.["container_name"],
+        depends_on: service.data?.["depends_on"],
+        restart: service.data?.restart,
+        expose: service.data?.expose,
+        healthcheck: service.data?.healthcheck,
+        deploy: service.data?.deploy,
+        environment: service.data?.environment,
+        volumes: service.data?.volumes,
+        networks: service.data?.networks,
       };
       return acc;
     },
@@ -42,8 +41,8 @@ export const useGenerateYaml = () => {
       volume
     ) => {
       acc[volume.name] = {
-        mountPath: volume.child?.mountPath,
-        driver: volume.child?.driver,
+        mountPath: volume.data?.mountPath,
+        driver: volume.data?.driver,
       };
       return acc;
     },

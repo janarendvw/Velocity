@@ -10,6 +10,7 @@ function SwapViewButton({}: Props) {
       <button
         onClick={() =>
           setView({
+            ...view,
             view: view.view === "condensed" ? "expanded" : "condensed",
           })
         }

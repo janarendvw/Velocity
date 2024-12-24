@@ -1,8 +1,10 @@
-import { useAtom } from "jotai";
+import { useAtom, useSetAtom } from "jotai";
 import { LayoutGroup } from "motion/react";
-import React, { useRef } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { edgesAtom } from "../../atoms/edges_atom";
 import { createNodeAtom, nodesAtom } from "../../atoms/nodes_atom";
+import { viewAtom } from "../../atoms/view_atom";
+import ArrangeNodes from "../../utils/arrangeNodes";
 import Edge from "../Edge";
 import Node from "../node/Node";
 import SwapViewButton from "./SwapViewButton";
@@ -15,6 +17,7 @@ function Grid() {
 
   const [nodes] = useAtom(nodesAtom);
   const [edges] = useAtom(edgesAtom);
+  const setView = useSetAtom(viewAtom);
   const [, createNewNode] = useAtom(createNodeAtom);
 
   const handleDoubleClick = (e: React.MouseEvent) => {
@@ -26,9 +29,15 @@ function Grid() {
       x: nodeX,
       y: nodeY,
       type: "service",
-      child: { image: "nginx/nginx:latest" },
+      data: { image: "nginx/nginx:latest" },
     });
   };
+
+  useLayoutEffect(() => {
+    if (!gridRef.current) return;
+    const { width, height } = gridRef.current.getBoundingClientRect();
+    setView((prev) => ({ ...prev, gridWidth: width, gridHeight: height }));
+  }, [gridRef.current]);
 
   return (
     <>
@@ -71,6 +80,7 @@ function Grid() {
         </svg>
         <div className="text-white/40 absolute bottom-4 left-4">
           <SwapViewButton />
+          <ArrangeNodes />
         </div>
       </div>
     </>

@@ -34,7 +34,7 @@ function YamlEditor({}: YamlEditorProps) {
             y: node.y ?? 0,
             type: node.type ?? "service",
             ports: node.ports ?? [],
-            child: node.child ?? {
+            data: node.data ?? {
               image: "",
               "container_name": "",
               "depends_on": [],
