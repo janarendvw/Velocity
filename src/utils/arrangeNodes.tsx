@@ -1,6 +1,7 @@
 import { useAtom } from "jotai";
 import { nodesAtom } from "../atoms/nodes_atom";
 import { viewAtom } from "../atoms/view_atom";
+import { useEffect, useLayoutEffect, useState } from "react";
 
 type Props = {};
 
@@ -8,10 +9,11 @@ function ArrangeNodes({}: Props) {
   const padding = 50; // Padding tussen nodes
   const [nodes, setNodes] = useAtom(nodesAtom);
   const [view] = useAtom(viewAtom);
+  let nodeWidth = 300; // Breedte van de node
+  let nodeHeight = 300; // Hoogte van de node
 
   const arrangeNodes = () => {
     console.log("arrangeNodes");
-    console.log(view.gridWidth);
 
     // Initialize layout state
     let filledWidth = 0; // Huidige breedte van de rij
@@ -19,11 +21,14 @@ function ArrangeNodes({}: Props) {
     let currentRowY = padding; // Beginpositie van de eerste rij
 
     const arrangedNodes = nodes.map((node) => {
-      const width = node.width || 300; // Fallback voor breedte
-      const height = node.height || 300; // Fallback voor hoogte
+      console.log("padding", padding);
+      console.log("node-width", node.width);
+      console.log("filledWidth", filledWidth);
+      nodeWidth = node.width ?? 300
+      nodeHeight = node.height ?? 300
 
       // Check of de node in de huidige rij past
-      if (filledWidth + width > view.gridWidth) {
+      if (filledWidth + nodeWidth + padding > view.gridWidth) {
         // Nieuwe rij
         filledWidth = 0;
         currentRowY += currentRowHeight + padding; // Verplaats naar de volgende rij
@@ -35,8 +40,8 @@ function ArrangeNodes({}: Props) {
       const y = currentRowY;
 
       // Update de breedte en hoogte van de huidige rij
-      filledWidth += width;
-      currentRowHeight = Math.max(currentRowHeight, height); // Houd de hoogste node in de rij bij
+      filledWidth += nodeWidth + padding;
+      currentRowHeight = Math.max(currentRowHeight, nodeHeight); // Houd de hoogste node in de rij bij
 
       // Return de node met bijgewerkte positie
       return { ...node, x, y };

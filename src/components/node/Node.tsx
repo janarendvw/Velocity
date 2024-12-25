@@ -65,15 +65,16 @@ const Node: React.FC<NodeProps> = ({ id }) => {
   useLayoutEffect(() => {
     if (!nodeRef.current) return;
     const rect = nodeRef.current.getBoundingClientRect();
+    console.log("updated", rect.width, rect.height);
     updateNodeSize({
       id: node.id,
       width: rect.width,
       height: rect.height,
     });
-  }, [view.view]);
+  }, [view.view, nodeRef.current]);
 
   return (
-    <motion.div
+    <div
       onContextMenu={(e) => {
         e.preventDefault();
         handleDelete();
@@ -82,15 +83,13 @@ const Node: React.FC<NodeProps> = ({ id }) => {
       ref={nodeRef}
       onMouseDown={handleMouseDown}
       onMouseUp={handleMouseUp}
-      initial={{ scale: 0, filter: "blur(10px)" }}
-      animate={{ scale: 1, filter: "none" }}
       style={{
         position: "absolute",
         left: node.x,
         top: node.y,
         zIndex: 10,
       }}
-      className="shadow-md w-64 h-fit bg-zinc-900/60 border border-white/10 rounded-xl backdrop-blur-sm cursor-grab text-white"
+      className="shadow-md w-64 h-fit bg-zinc-950 border border-white/20 rounded-xl backdrop-blur-sm cursor-grab text-white"
     >
       {node.type === "service" ? (
         <Service node={node} />
@@ -115,7 +114,7 @@ const Node: React.FC<NodeProps> = ({ id }) => {
         className="w-2 h-5 outline outline-2 outline-offset-4 outline-emerald-200/10 bg-emerald-500 rounded-full top-1/2 absolute -translate-y-1/2 -translate-x-1/2 z-10 cursor-pointer"
         onClick={() => handleNodeClick(node.id)}
       />
-      {selectedNode === node.id && (
+      {/* {selectedNode === node.id && (
         <motion.div
           layoutId="selection"
           animate={{ scale: 1.1 }}
@@ -126,8 +125,8 @@ const Node: React.FC<NodeProps> = ({ id }) => {
           <div className="absolute border-lime-300 w-3 h-3 border-b-2 border-l-2 -left-3 -bottom-3" />
           <div className="absolute border-lime-300 w-3 h-3 border-b-2 border-r-2 -right-3 -bottom-3" />
         </motion.div>
-      )}
-    </motion.div>
+      )} */}
+    </div>
   );
 };
 

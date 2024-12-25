@@ -3,26 +3,49 @@ import { nodesAtom } from "../atoms/nodes_atom";
 import { viewAtom } from "../atoms/view_atom";
 
 export const useArrangeNodes = () => {
+  const padding = 80; // Padding tussen nodes
   const [nodes, setNodes] = useAtom(nodesAtom);
   const [view] = useAtom(viewAtom);
-  const padding = 50;
-  let filledWidth = 0;
-  const currentRow = 0;
-  const arrangedNodes = nodes.map((node, index) => {
-    console.log("node", node);
-    !node.width && (node.width = 300);
-    if (filledWidth < view.gridWidth) {
-      filledWidth += node.width;
-    }
-    const x = padding + filledWidth * index;
+  let nodeWidth = 300; // Breedte van de node
+  let nodeHeight = 300; // Hoogte van de node
 
-    const y = padding + index * 100;
-    return {
-      ...node,
-      x,
-      y,
-    };
-  });
+  const arrangeNodes = () => {
+    console.log("arrangeNodes");
 
-  return [arrangedNodes, setNodes] as const;
+    // Initialize layout state
+    let filledWidth = 0; // Huidige breedte van de rij
+    let currentRowHeight = 0; // Hoogte van de huidige rij
+    let currentRowY = padding; // Beginpositie van de eerste rij
+
+    const arrangedNodes = nodes.map((node) => {
+      console.log("padding", padding);
+      console.log("node-width", node.width);
+      console.log("filledWidth", filledWidth);
+      nodeWidth = node.width ?? 300;
+      nodeHeight = node.height ?? 300;
+
+      // Check of de node in de huidige rij past
+      if (filledWidth + nodeWidth + padding > view.gridWidth) {
+        // Nieuwe rij
+        filledWidth = 0;
+        currentRowY += currentRowHeight + padding; // Verplaats naar de volgende rij
+        currentRowHeight = 0; // Reset de hoogte van de huidige rij
+      }
+
+      // Bereken de positie van de huidige node
+      const x = padding + filledWidth;
+      const y = currentRowY;
+
+      // Update de breedte en hoogte van de huidige rij
+      filledWidth += nodeWidth + padding;
+      currentRowHeight = Math.max(currentRowHeight, nodeHeight); // Houd de hoogste node in de rij bij
+
+      // Return de node met bijgewerkte positie
+      return { ...node, x, y };
+    });
+
+    setNodes(arrangedNodes);
+  };
+
+  return arrangeNodes;
 };

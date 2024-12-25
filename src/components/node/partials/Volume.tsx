@@ -1,4 +1,4 @@
-import { GripHorizontal } from "lucide-react";
+import { Container, GripHorizontal, Server } from "lucide-react";
 import { NodeType } from "../../../atoms/nodes_atom";
 
 type VolumeProps = {
@@ -11,20 +11,14 @@ function Volume({ node }: VolumeProps) {
       <div className="flex-1 bg-amber-500 p-1 flex items-center justify-center">
       <GripHorizontal size={16} />
       </div>
-      <div className="flex-1">
-        <div className="p-3 text-white">
-          <h1 className="font-semibold">{node.name}</h1>
-          <div className="grid grid-cols-2 gap-2">
-            <span className="text-xs text-amber-400">Mount Path:</span>
-            <code className="text-xs bg-amber-400/10 p-1 rounded text-amber-400">
-              /data
-            </code>
-            <span className="text-xs text-amber-400">Driver:</span>
-            <code className="text-xs bg-amber-400/10 p-1 rounded text-amber-400">
-              local
-            </code>
-          </div>
-        </div>
+      <div className="flex-1 px-6 py-4 grid grid-cols-[min-content_1fr] items-center gap-y-3 gap-x-2">
+        <Server size={16} />
+        <input
+          type="text"
+          onMouseDown={(e) => e.stopPropagation()}
+          className="capitalize text-sm font-mono font-semibold w-full bg-transparent rounded rounded-r"
+          value={node.name}
+        />
       </div>
     </div>
   );

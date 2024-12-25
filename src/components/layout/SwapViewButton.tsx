@@ -1,5 +1,6 @@
 import { useAtom } from "jotai";
 import { viewAtom } from "../../atoms/view_atom";
+import { Expand, Maximize, Minimize } from "lucide-react";
 
 type Props = {};
 
@@ -8,6 +9,7 @@ function SwapViewButton({}: Props) {
   return (
     <div>
       <button
+      className="flex items-center justify-center"
         onClick={() =>
           setView({
             ...view,
@@ -15,7 +17,7 @@ function SwapViewButton({}: Props) {
           })
         }
       >
-        {view.view === "condensed" ? "Expand" : "Condense"}
+        {view.view === "condensed" ? <Maximize className="stroke-white" /> : <Minimize className="stroke-white" />}
       </button>
     </div>
   );
