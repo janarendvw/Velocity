@@ -1,6 +1,5 @@
 import { useAtom } from "jotai";
 import { ChevronsLeftRightEllipsis, Network } from "lucide-react";
-import { motion } from "motion/react";
 import React, { useLayoutEffect } from "react";
 import {
   deleteNodeAtom,
@@ -111,7 +110,7 @@ const Node: React.FC<NodeProps> = ({ id }) => {
         ))}
       </div>
       <div
-        className="w-2 h-5 outline outline-2 outline-offset-4 outline-emerald-200/10 bg-emerald-500 rounded-full top-1/2 absolute -translate-y-1/2 -translate-x-1/2 z-10 cursor-pointer"
+        className="px-2 py-1 text-xs flex items-center justify-center outline outline-1 outline-offset-4 outline-emerald-200/20 bg-emerald-500 rounded-full bottom-0 left-1/2 absolute translate-y-1/2 -translate-x-1/2 z-10 cursor-pointer"
         onClick={() => handleNodeClick(node.id)}
       />
       {/* {selectedNode === node.id && (
