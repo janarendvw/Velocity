@@ -6,14 +6,13 @@ import { nodesAtom } from "../../atoms/nodes_atom";
 import { useGenerateYaml } from "../../hooks/useGenerateYaml";
 import { useParseYaml } from "../../hooks/useParseYaml";
 
-type YamlEditorProps = {};
 
-function YamlEditor({}: YamlEditorProps) {
+function YamlEditor() {
   const generatedYaml = useGenerateYaml();
   const parseYaml = useParseYaml();
   const [yaml, setYaml] = useState(generatedYaml);
-  const [nodes, setNodes] = useAtom(nodesAtom);
-  const [isEditing, setIsEditing] = useState(false);
+  const [, setNodes] = useAtom(nodesAtom);
+  const [isEditing] = useState(false);
 
   useLayoutEffect(() => {
     setYaml(generatedYaml);
@@ -21,7 +20,6 @@ function YamlEditor({}: YamlEditorProps) {
   }, [generatedYaml]);
 
   useEffect(() => {
-    setIsEditing(true);
     const timer = setTimeout(() => {
       try {
         const parsedYaml = parseYaml.parseYaml(yaml);
@@ -48,11 +46,10 @@ function YamlEditor({}: YamlEditorProps) {
       } catch (e) {
         console.error(e);
       }
-      setIsEditing(false);
     }, 2000); // 2 seconden delay
 
     return () => clearTimeout(timer); // Wis de timer bij een nieuwe wijziging
-  }, [yaml]);
+  }, [yaml, parseYaml, setNodes]);
 
   const defineTransparentTheme = (monaco: Monaco) => {
     monaco.editor.defineTheme("transparentTheme", {

@@ -1,4 +1,4 @@
-import { Container, GripHorizontal, Server } from "lucide-react";
+import { GripHorizontal, Server } from "lucide-react";
 import { NodeType } from "../../../atoms/nodes_atom";
 
 type VolumeProps = {

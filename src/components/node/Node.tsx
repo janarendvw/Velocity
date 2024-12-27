@@ -1,35 +1,36 @@
 import { useAtom } from "jotai";
 import { ChevronsLeftRightEllipsis, Network } from "lucide-react";
-import React, { useLayoutEffect } from "react";
+import { motion } from "motion/react";
+import React, { useLayoutEffect, useMemo } from "react";
 import {
   deleteNodeAtom,
-  nodesAtom,
+  NodeType,
   selectedNodeAtom,
   setSelectedNodeAtom,
   updateNodePositionAtom,
   updateNodeSizeAtom,
 } from "../../atoms/nodes_atom";
+
+import { edgesAtom } from "../../atoms/edges_atom";
 import { viewAtom } from "../../atoms/view_atom";
 import { useAddEdge } from "../../hooks/useAddEdge";
 import Service from "./partials/Service";
 import Volume from "./partials/Volume";
 
 interface NodeProps {
-  id: string;
+  node: NodeType;
 }
 
-const Node: React.FC<NodeProps> = ({ id }) => {
+const Node: React.FC<NodeProps> = ({ node }) => {
   const handleNodeClick = useAddEdge();
   const nodeRef = React.useRef<HTMLDivElement>(null);
-  const [nodes] = useAtom(nodesAtom);
-  const [view] = useAtom(viewAtom);
   const [, updateNodePosition] = useAtom(updateNodePositionAtom);
+  const [edges] = useAtom(edgesAtom);
+  const [view] = useAtom(viewAtom);
   const [, updateNodeSize] = useAtom(updateNodeSizeAtom);
   const [, deleteNode] = useAtom(deleteNodeAtom);
   const [, selectNode] = useAtom(setSelectedNodeAtom);
   const [selectedNode] = useAtom(selectedNodeAtom);
-  const node = nodes.find((n) => n.id === id);
-  if (!node) return null;
 
   const handleMouseDown = (e: React.MouseEvent) => {
     const startX = e.clientX;
@@ -54,7 +55,24 @@ const Node: React.FC<NodeProps> = ({ id }) => {
     window.addEventListener("mouseup", onMouseUp);
   };
 
-  const handleMouseUp = () => {
+  const isPartOfSelectedEdges = useMemo(() => {
+    if (!selectedNode) return true;
+    if (selectedNode === node.id) return true;
+    // return all edges that are connected to the currently selected node
+    const highlightedEdges = edges.filter(
+      (edge) => edge.source === selectedNode || edge.target === selectedNode
+    );
+    // check if the current node is part of the highlighted edges
+    return highlightedEdges.some(
+      (edge) => edge.source === node.name || edge.target === node.name
+    );
+  }, [edges, node.name, selectedNode, node.id]);
+
+  const handleDoubleClick = (
+    e: React.MouseEvent<HTMLDivElement, MouseEvent>
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
     selectNode(node.id);
   };
   const handleDelete = () => {
@@ -64,29 +82,31 @@ const Node: React.FC<NodeProps> = ({ id }) => {
   useLayoutEffect(() => {
     if (!nodeRef.current) return;
     const rect = nodeRef.current.getBoundingClientRect();
-    console.log("updated", rect.width, rect.height);
+
     updateNodeSize({
       id: node.id,
       width: rect.width,
       height: rect.height,
     });
-  }, [view.view, nodeRef.current]);
-
+  }, [nodeRef, updateNodeSize, node.id, view]);
   return (
-    <div
+    <motion.div
       onContextMenu={(e) => {
         e.preventDefault();
         handleDelete();
       }}
-      onDoubleClick={(e) => e.stopPropagation()}
       ref={nodeRef}
       onMouseDown={handleMouseDown}
-      onMouseUp={handleMouseUp}
+      onDoubleClick={(e) => handleDoubleClick(e)}
       style={{
         position: "absolute",
         left: node.x,
         top: node.y,
         zIndex: 10,
+      }}
+      animate={{
+        opacity: isPartOfSelectedEdges ? 1 : 0.3,
+        filter: isPartOfSelectedEdges ? "brightness(1)" : "brightness(0.6)",
       }}
       className="shadow-md w-64 h-fit bg-zinc-950 border border-white/20 rounded-xl backdrop-blur-sm cursor-grab text-white"
     >
@@ -111,21 +131,20 @@ const Node: React.FC<NodeProps> = ({ id }) => {
       </div>
       <div
         className="px-2 py-1 text-xs flex items-center justify-center outline outline-1 outline-offset-4 outline-emerald-200/20 bg-emerald-500 rounded-full bottom-0 left-1/2 absolute translate-y-1/2 -translate-x-1/2 z-10 cursor-pointer"
-        onClick={() => handleNodeClick(node.id)}
+        onClick={() => handleNodeClick(node.name)}
       />
-      {/* {selectedNode === node.id && (
+      {selectedNode === node.id && (
         <motion.div
           layoutId="selection"
-          animate={{ scale: 1.1 }}
-          className="absolute w-full h-full left-0 top-0 border border-lime-300/50 border-dashed bg-lime-300/5 rounded-xl pointer-events-none"
+          className="absolute w-full h-full left-0 top-0 border border-lime-300/50 border-dashed bg-lime-300/0 rounded-xl pointer-events-none"
         >
           <div className="absolute border-lime-300 w-3 h-3 border-t-2 border-l-2 -left-3 -top-3" />
           <div className="absolute border-lime-300 w-3 h-3 border-t-2 border-r-2 -right-3 -top-3" />
           <div className="absolute border-lime-300 w-3 h-3 border-b-2 border-l-2 -left-3 -bottom-3" />
           <div className="absolute border-lime-300 w-3 h-3 border-b-2 border-r-2 -right-3 -bottom-3" />
         </motion.div>
-      )} */}
-    </div>
+      )}
+    </motion.div>
   );
 };
 

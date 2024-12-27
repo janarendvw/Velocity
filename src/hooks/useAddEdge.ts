@@ -3,24 +3,24 @@ import { edgesAtom, EdgeType, tempEdgeAtom } from "../atoms/edges_atom";
 
 export const useAddEdge = () => {
   const [edges, setEdges] = useAtom(edgesAtom);
-  const [tempEdge, setTempEdge] = useAtom(tempEdgeAtom);
+  const [, setTempEdge] = useAtom(tempEdgeAtom);
 
-  const handleNodeClick = (nodeId: string) => {
+  const handleNodeClick = (nodeName: string) => {
     setTempEdge((prev) => {
       if (!prev) {
         // Eerste node wordt geselecteerd
-        return { from: nodeId, to: null };
+        return { source: nodeName, target: null };
       }
 
-      if (prev.to === null) {
-        if (prev.from === nodeId) {
+      if (prev.target === null) {
+        if (prev.source === nodeName) {
           return null;
         }
         // Tweede node wordt geselecteerd, edge wordt toegevoegd
         const newEdge: EdgeType = {
           id: `edge-${edges.length + 1}`,
-          from: prev.from,
-          to: nodeId,
+          source: prev.source,
+          target: nodeName,
         };
         setEdges((prevEdges) => [...prevEdges, newEdge]);
         return null; // Reset tempEdge

@@ -9,7 +9,7 @@ function EdgeList({}: Props) {
     <div>
       {edges.map((edge) => (
         <div key={edge.id} className="flex flex-col gap-1">
-          {edge.id} - {edge.from} - {edge.to}
+          {edge.id} - {edge.source} - {edge.target}
         </div>
       ))}
     </div>

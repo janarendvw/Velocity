@@ -16,7 +16,7 @@ export type ServiceType = {
   expose?: string[];
   networks?: string;
   volumes?: string[];
-  environment?: [{}];
+  environment?: [object];
   command?: string[];
   ports?: string[];
   healthcheck?: healthcheck;
@@ -104,7 +104,7 @@ export const nodesAtom = atom<NodeType[]>([
 
 export const selectedNodeAtom = atom<string | null>(null);
 
-export const setSelectedNodeAtom = atom(null, (get, set, id: string) => {
+export const setSelectedNodeAtom = atom(null, (_, set, id: string) => {
   set(selectedNodeAtom, id);
 });
 

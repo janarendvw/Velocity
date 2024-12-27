@@ -1,9 +1,11 @@
 import { useAtom } from "jotai";
 import jsyaml from "js-yaml";
+import { edgesAtom, EdgeType } from "../atoms/edges_atom";
 import { nodesAtom, ServiceType } from "../atoms/nodes_atom";
 
 export const useParseYaml = () => {
   const [nodes, setNodes] = useAtom(nodesAtom);
+  const [edges, setEdges] = useAtom(edgesAtom);
 
   const parseYaml = (yamlString: string) => {
     const parsedYaml = jsyaml.load(yamlString) as {
@@ -16,6 +18,30 @@ export const useParseYaml = () => {
           driver: string | undefined;
         };
       };
+    };
+
+    const extractCommentsAsArray = (yamlString: string) => {
+      const comments = yamlString.match(/^#edge:.*$/gm);
+      console.log(comments);
+      return comments ? comments : [];
+    };
+
+    const comments = extractCommentsAsArray(yamlString);
+
+    const convertCommentsToEdges = (comments: string[]) => {
+      const edges: EdgeType[] = comments.map((comment, index) => {
+        const edgeArray = comment.split(" ");
+        const from = edgeArray[1];
+        const to = edgeArray[3];
+        console.log(comment);
+        console.log(from, to);
+        return {
+          id: `edge-${index}`,
+          source: from,
+          target: to,
+        };
+      });
+      return edges;
     };
 
     // Transform services
@@ -67,36 +93,34 @@ export const useParseYaml = () => {
     );
 
     // Transform volumes
-    // Transform volumes
     const volumes = Object.entries(parsedYaml.volumes).map(([name, volume]) => {
-      // Controleer of volume niet null is
-      const volumeData = volume || {}; // Gebruik een lege fallback
-
       const node = nodes.find((node) => node.name === name);
       if (node) {
         // Update existing node
         return {
           ...node,
           data: {
-            mountPath: volumeData.mountPath ?? "",
-            driver: volumeData.driver ?? "",
+            mountPath: volume.mountPath ?? "",
+            driver: volume.driver ?? "",
           },
         };
       } else {
         // Create a new node for non-existing volume
         return {
           name,
-          id: `volume-${name}`,
+          id: `volume-${nodes.length}`,
           type: "volume" as const,
           data: {
-            mountPath: volumeData.mountPath ?? "",
-            driver: volumeData.driver ?? "",
+            mountPath: volume.mountPath ?? "",
+            driver: volume.driver ?? "",
           },
           x: 0, // Default x position
           y: 0, // Default y position
         };
       }
     });
+
+    setEdges(convertCommentsToEdges(comments));
 
     // Update the nodes atom with new nodes
     setNodes((prevNodes) => {

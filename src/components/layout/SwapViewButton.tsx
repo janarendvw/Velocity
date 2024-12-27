@@ -1,10 +1,8 @@
 import { useAtom } from "jotai";
 import { viewAtom } from "../../atoms/view_atom";
-import { Expand, Maximize, Minimize } from "lucide-react";
+import {  Maximize, Minimize } from "lucide-react";
 
-type Props = {};
-
-function SwapViewButton({}: Props) {
+function SwapViewButton() {
   const [view, setView] = useAtom(viewAtom);
   return (
     <div>

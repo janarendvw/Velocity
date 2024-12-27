@@ -10,7 +10,7 @@
 
 .animate-dash {
   will-change: stroke-dashoffset;
-  stroke-dasharray: 2 8;
-  stroke-dashoffset: 30;
-  animation: movingDashArray 5s linear infinite;
+  stroke-dasharray: 8 8;
+  stroke-dashoffset: 16;
+  animation: movingDashArray 2s linear infinite;
 }

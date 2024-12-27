@@ -1,6 +1,7 @@
 import { useAtomValue } from "jotai";
 import yaml from "js-yaml";
-import { nodesAtom, NodeType } from "../atoms/nodes_atom";
+import { edgesAtom } from "../atoms/edges_atom";
+import { nodesAtom, NodeType, ServiceType } from "../atoms/nodes_atom";
 
 export const useGenerateYaml = () => {
   const nodes = useAtomValue(nodesAtom); // Alleen lezen, geen setter nodig
@@ -9,9 +10,11 @@ export const useGenerateYaml = () => {
   ) as NodeType[];
   const volumes = nodes.filter((node) => node.type === "volume") as NodeType[];
 
+  const edges = useAtomValue(edgesAtom);
+
   // Maak een object met servicenaam als sleutel
   const servicesObject = services.reduce(
-    (acc: { [key: string]: any }, service) => {
+    (acc: { [key: string]: ServiceType }, service) => {
       acc[service.name] = {
         image: service.data?.image,
         ports: service.ports,
@@ -49,14 +52,22 @@ export const useGenerateYaml = () => {
     {}
   );
 
-  // Genereer YAML
-  let yamlString = yaml.dump(
+  // Genereer YAML zonder comments
+  const yamlBody = yaml.dump(
     {
       services: servicesObject,
       volumes: volumesObject,
     },
     { indent: 2 }
   );
+
+  // Genereer comments als een aparte string
+  const edgeComments = edges
+    .map((edge) => `#edge: ${edge.source} -> ${edge.target}`) // Maak een commentaarregel
+    .join("\n");
+
+  // Combineer comments en YAML-body
+  const yamlString = `${yamlBody}\n${edgeComments}`;
 
   return yamlString;
 };
