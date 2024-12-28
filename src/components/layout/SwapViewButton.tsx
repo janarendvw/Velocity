@@ -1,6 +1,6 @@
 import { useAtom } from "jotai";
 import { viewAtom } from "../../atoms/view_atom";
-import {  Maximize, Minimize } from "lucide-react";
+import {  FoldVertical,  UnfoldVertical } from "lucide-react";
 
 function SwapViewButton() {
   const [view, setView] = useAtom(viewAtom);
@@ -15,7 +15,7 @@ function SwapViewButton() {
           })
         }
       >
-      {view.view === "condensed" ? <Maximize size={16} className="stroke-white" /> : <Minimize size={16} className="stroke-white" />}
+      {view.view === "condensed" ? <UnfoldVertical size={16} className="stroke-white" /> : <FoldVertical size={16} className="stroke-white" />}
       </button>
     </div>
   );

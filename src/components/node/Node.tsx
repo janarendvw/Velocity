@@ -109,7 +109,11 @@ const Node: React.FC<NodeProps> = ({ node }) => {
           ? "brightness(1) blur(0px) saturate(1)"
           : "brightness(1) blur(0px) saturate(0)",
       }}
-      className={`shadow-md w-64 h-fit ${node.type === "service" ? "bg-zinc-950 border-zinc-900" : "bg-amber-500/20 border-amber-500/10"} border-[1px] rounded-xl backdrop-blur-md cursor-grab text-white`}
+      className={`shadow-md w-64 h-fit bg-zinc-950 border-zinc-900 ${
+        node.type === "service"
+          ? "text-white"
+          : "text-amber-500 border outline-amber-500/40 outline-1 outline-offset-4 outline-dashed"
+      } rounded-2xl backdrop-blur-md cursor-grab`}
     >
       <div className="flex-1 px-1 pt-2 flex items-center justify-center">
         <div className="grid grid-cols-6 gap-0.5">
@@ -127,12 +131,9 @@ const Node: React.FC<NodeProps> = ({ node }) => {
         className="px-1 py-2 text-xs flex items-center justify-center bg-emerald-500 rounded-full bottom-1/2 right-0 absolute translate-y-1/2 translate-x-1/2 z-10 cursor-pointer"
         onClick={() => handleNodeClick(node.name)}
       /> */}
-      {/* {selectedNode === node.id && (
-        <motion.div
-          layoutId="selection"
-          className="absolute w-full h-full left-0 top-0 outline-double outline-1 outline-emerald-300 outline-offset-[20px] border-dashed rounded-xl pointer-events-none"
-        />
-      )} */}
+      {selectedNode === node.id && (
+        <motion.div className="absolute w-full h-full left-0 top-0 outline-double outline-1 outline-emerald-400 border-dashed rounded-xl pointer-events-none" />
+      )}
     </motion.div>
   );
 };

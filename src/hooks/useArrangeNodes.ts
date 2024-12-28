@@ -3,7 +3,7 @@ import { nodesAtom } from "../atoms/nodes_atom";
 import { viewAtom } from "../atoms/view_atom";
 
 export const useArrangeNodes = () => {
-  const padding = 80; // Padding tussen nodes
+  const padding = 30; // Padding tussen nodes
   const [nodes, setNodes] = useAtom(nodesAtom);
   const [view] = useAtom(viewAtom);
   let nodeWidth = 300; // Breedte van de node

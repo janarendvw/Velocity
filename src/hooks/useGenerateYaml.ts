@@ -5,12 +5,19 @@ import { nodesAtom, NodeType, ServiceType } from "../atoms/nodes_atom";
 
 export const useGenerateYaml = () => {
   const nodes = useAtomValue(nodesAtom); // Alleen lezen, geen setter nodig
+  const edges = useAtomValue(edgesAtom);
+
+  // Check of een edge een volume betreft
+  const isVolumeEdge = (edge: { source: string; target: string }) => {
+    const sourceNode = nodes.find((node) => node.id === edge.source);
+    const targetNode = nodes.find((node) => node.id === edge.target);
+    return sourceNode?.type === "volume" || targetNode?.type === "volume";
+  };
+
   const services = nodes.filter(
     (node) => node.type === "service"
   ) as NodeType[];
   const volumes = nodes.filter((node) => node.type === "volume") as NodeType[];
-
-  const edges = useAtomValue(edgesAtom);
 
   // Maak een object met servicenaam als sleutel
   const servicesObject = services.reduce(
@@ -33,24 +40,47 @@ export const useGenerateYaml = () => {
     {}
   );
 
-  const volumesObject = volumes.reduce(
+  // Verdeel volumes in bind mounts en named volumes
+  const { bindVolumes, namedVolumes } = volumes.reduce(
     (
       acc: {
-        [key: string]: {
-          mountPath: string | undefined;
-          driver: string | undefined;
+        bindVolumes: {
+          [key: string]: {
+            mountPath: string | undefined;
+            driver: string | undefined;
+          };
         };
+        namedVolumes: string[];
       },
       volume
     ) => {
-      acc[volume.name] = {
-        mountPath: volume.data?.mountPath,
-        driver: volume.data?.driver,
-      };
+      const mountPath = volume.data?.mountPath;
+      const driver = volume.data?.driver;
+
+      if (mountPath || driver) {
+        // Bind-mounted volume (heeft configuratie)
+        acc.bindVolumes[volume.name] = {
+          mountPath,
+          driver,
+        };
+      } else {
+        // Named volume (geen configuratie)
+        acc.namedVolumes.push(volume.name);
+      }
+
       return acc;
     },
-    {}
+    { bindVolumes: {}, namedVolumes: [] }
   );
+
+  // Voeg named volumes toe aan de volumes-sectie
+  const volumesObject = {
+    ...bindVolumes,
+    ...namedVolumes.reduce((acc, volumeName) => {
+      acc[volumeName] = null; // Named volumes worden zonder configuratie gedefinieerd
+      return acc;
+    }, {} as { [key: string]: null }),
+  };
 
   // Genereer YAML zonder comments
   const yamlBody = yaml.dump(
@@ -63,7 +93,11 @@ export const useGenerateYaml = () => {
 
   // Genereer comments als een aparte string
   const edgeComments = edges
-    .map((edge) => `#edge: ${edge.source} -> ${edge.target}`) // Maak een commentaarregel
+    .map((edge) =>
+      isVolumeEdge(edge)
+        ? `#volume: ${edge.source} -> ${edge.target}`
+        : `#edge: ${edge.source} -> ${edge.target}`
+    ) // Maak een commentaarregel
     .join("\n");
 
   // Combineer comments en YAML-body
