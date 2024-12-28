@@ -15,7 +15,7 @@ function SwapViewButton() {
           })
         }
       >
-        {view.view === "condensed" ? <Maximize className="stroke-white" /> : <Minimize className="stroke-white" />}
+      {view.view === "condensed" ? <Maximize size={16} className="stroke-white" /> : <Minimize size={16} className="stroke-white" />}
       </button>
     </div>
   );

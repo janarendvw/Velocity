@@ -2,7 +2,11 @@ import { useAtom, useSetAtom } from "jotai";
 import { LayoutGroup } from "motion/react";
 import React, { useLayoutEffect, useRef } from "react";
 import { edgesAtom } from "../../atoms/edges_atom";
-import { createNodeAtom, nodesAtom, selectedNodeAtom } from "../../atoms/nodes_atom";
+import {
+  createNodeAtom,
+  nodesAtom,
+  selectedNodeAtom,
+} from "../../atoms/nodes_atom";
 import { viewAtom } from "../../atoms/view_atom";
 import Edge from "../edge/Edge";
 import Node from "../node/Node";
@@ -19,8 +23,9 @@ function Grid() {
   const setView = useSetAtom(viewAtom);
   const [, createNewNode] = useAtom(createNodeAtom);
 
-  const handleDoubleClick = (e: React.MouseEvent) => {
+  const handleCtrlClick = (e: React.MouseEvent) => {
     if (!gridRef.current) return;
+    if (!e.ctrlKey) return;
     const { x, y } = gridRef.current.getBoundingClientRect();
     const nodeX = e.clientX - x;
     const nodeY = e.clientY - y;
@@ -40,17 +45,17 @@ function Grid() {
 
   return (
     <>
-      <div className="relative w-full h-full border border-white/20 bg-gradient-to-br bg-zinc-900 gap-4 overflow-hidden rounded-lg">
+      <div className="relative w-full h-full border border-white/20 bg-gradient-to-br bg-zinc-900 gap-4 overflow-hidden rounded-l-2xl">
         <div
           ref={gridRef}
-          onDoubleClick={handleDoubleClick}
+          onClick={handleCtrlClick}
+          onDoubleClick={() => setSelectedNode(null)}
           onContextMenu={handleGridContextMenu}
-          onClick={() => setSelectedNode(null)}
           className="w-full h-full rounded-2xl absolute left-0 top-0"
           style={{
             backgroundImage:
               "radial-gradient(circle, rgba(255,255,245,0.1) 1px, transparent 1px)",
-            backgroundSize: "20px 20px",
+            backgroundSize: "24px 24px",
           }}
         >
           <LayoutGroup>
@@ -72,7 +77,7 @@ function Grid() {
             className="animate-dash"
           >
             {edges.map((edge) => (
-              <Edge key={edge.id} id={edge.id} />
+              <Edge key={edge.id} edge={edge} />
             ))}
           </svg>
           <Toolbar />

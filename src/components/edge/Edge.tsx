@@ -1,16 +1,15 @@
 import { useAtom } from "jotai";
 import { motion } from "motion/react";
-import React from "react";
-import { edgesAtom } from "../../atoms/edges_atom";
+import React, { useMemo } from "react";
+import { EdgeType } from "../../atoms/edges_atom";
 import { nodesAtom, selectedNodeAtom } from "../../atoms/nodes_atom";
 
 interface EdgeProps {
-  id: string;
+  edge: EdgeType;
 }
 
-const Edge: React.FC<EdgeProps> = ({ id }) => {
+const Edge: React.FC<EdgeProps> = ({ edge }) => {
   const [nodes] = useAtom(nodesAtom);
-  const [edges] = useAtom(edgesAtom);
   const [selectedNode] = useAtom(selectedNodeAtom);
 
   const COLORS = {
@@ -18,11 +17,14 @@ const Edge: React.FC<EdgeProps> = ({ id }) => {
     service: "#00FF66",
   };
 
-  const edge = edges.find((e) => e.id === id);
-  if (!edge) return null;
-
   const fromNode = nodes.find((n) => n.name === edge.source);
   const toNode = nodes.find((n) => n.name === edge.target);
+
+  const isSelected = useMemo(() => {
+    if (!selectedNode) return true;
+    if (!fromNode || !toNode) return false;
+    return selectedNode === fromNode.id || selectedNode === toNode.id;
+  }, [fromNode, selectedNode, toNode]);
 
   if (!fromNode || !toNode) return null;
 
@@ -35,43 +37,44 @@ const Edge: React.FC<EdgeProps> = ({ id }) => {
   const toCenter = getNodeCenter(toNode);
 
   const controlPoint1 = {
-    x: fromCenter.x + (toCenter.x - fromCenter.x) / 3,
+    x: fromCenter.x + (toCenter.x - fromCenter.x) / 2,
     y: fromCenter.y * 1.2,
   };
 
   const controlPoint2 = {
-    x: toCenter.x - (toCenter.x - fromCenter.x) / 3,
+    x: toCenter.x - (toCenter.x - fromCenter.x) / 2,
     y: toCenter.y * 1.2,
   };
 
+  const isVolume = fromNode.type === "volume" || toNode.type === "volume";
+
   const strokeColor =
-    fromNode.type === "volume" || toNode.type === "volume"
+    isVolume
       ? COLORS.volume
       : COLORS.service;
-
-  const isSelected = selectedNode === fromNode.id || selectedNode === toNode.id;
 
   return (
     <>
       <motion.path
-        d={`M ${fromCenter.x} ${fromCenter.y} 
-         C ${controlPoint1.x} ${controlPoint1.y}, 
-           ${controlPoint2.x} ${controlPoint2.y}, 
-           ${toCenter.x} ${toCenter.y}`}
-        animate={{
-          opacity: isSelected ? 1 : 0.4, // Animate the opacity based on isSelected
-          filter: isSelected ? "brightness(1.2)" : "brightness(0.6)", // Optional
-        }}
-        transition={{
-          duration: 0.2, // Animation duration in seconds
-          ease: "easeInOut", // Easing function
-        }}
-        stroke={strokeColor}
-        strokeWidth={isSelected ? 3 : 1}
-        fill="none"
-        markerMid="url(#arrowhead)"
-        initial={{ opacity: 0 }}
-        exit={{ opacity: 0 }}
+      d={`M ${fromCenter.x} ${fromCenter.y} 
+       C ${controlPoint1.x} ${controlPoint1.y}, 
+         ${controlPoint2.x} ${controlPoint2.y}, 
+         ${toCenter.x} ${toCenter.y}`}
+      animate={{
+        opacity: isSelected ? 1 : 0.4,
+        filter: isSelected ? `brightness(1.2)` : "brightness(0.6)",
+      }}
+      transition={{
+        duration: 0.2,
+        ease: "easeInOut",
+      }}
+      stroke={strokeColor}
+      strokeWidth={isSelected ? 1.8 : 1}
+      fill="none"
+      strokeDasharray={isVolume ? "2 4" : "8 4"}
+      markerMid="url(#arrowhead)"
+      initial={{ opacity: 0 }}
+      exit={{ opacity: 0 }}
       />
     </>
   );

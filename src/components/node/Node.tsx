@@ -1,5 +1,4 @@
 import { useAtom } from "jotai";
-import { ChevronsLeftRightEllipsis, Network } from "lucide-react";
 import { motion } from "motion/react";
 import React, { useLayoutEffect, useMemo } from "react";
 import {
@@ -13,16 +12,16 @@ import {
 
 import { edgesAtom } from "../../atoms/edges_atom";
 import { viewAtom } from "../../atoms/view_atom";
-import { useAddEdge } from "../../hooks/useAddEdge";
+// import { useAddEdge } from "../../hooks/useAddEdge";
 import Service from "./partials/Service";
 import Volume from "./partials/Volume";
 
-interface NodeProps {
+type NodeProps = {
   node: NodeType;
-}
+};
 
 const Node: React.FC<NodeProps> = ({ node }) => {
-  const handleNodeClick = useAddEdge();
+  // const handleNodeClick = useAddEdge();
   const nodeRef = React.useRef<HTMLDivElement>(null);
   const [, updateNodePosition] = useAtom(updateNodePositionAtom);
   const [edges] = useAtom(edgesAtom);
@@ -105,45 +104,35 @@ const Node: React.FC<NodeProps> = ({ node }) => {
         zIndex: 10,
       }}
       animate={{
-        opacity: isPartOfSelectedEdges ? 1 : 0.3,
-        filter: isPartOfSelectedEdges ? "brightness(1)" : "brightness(0.6)",
+        opacity: isPartOfSelectedEdges ? 1 : 0.1,
+        filter: isPartOfSelectedEdges
+          ? "brightness(1) blur(0px) saturate(1)"
+          : "brightness(1) blur(0px) saturate(0)",
       }}
-      className="shadow-md w-64 h-fit bg-zinc-950 border border-white/20 rounded-xl backdrop-blur-sm cursor-grab text-white"
+      className={`shadow-md w-64 h-fit ${node.type === "service" ? "bg-zinc-950 border-zinc-900" : "bg-amber-500/20 border-amber-500/10"} border-[1px] rounded-xl backdrop-blur-md cursor-grab text-white`}
     >
+      <div className="flex-1 px-1 pt-2 flex items-center justify-center">
+        <div className="grid grid-cols-6 gap-0.5">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div key={i} className="h-0.5 w-0.5 bg-white/30 rounded" />
+          ))}
+        </div>
+      </div>
       {node.type === "service" ? (
         <Service node={node} />
       ) : (
         <Volume node={node} />
       )}
-      <div className="w-full h-[1px] bg-white/10" />
-      <div className="p-3 grid grid-cols-[min-content_1fr] items-center gap-2">
-        <Network size={16} className="stroke-lime-400" />
-        <code className="text-xs rounded text-lime-400 flex items-center gap-1">
-          {node.ports?.length ?? 0}{" "}
-          {node.ports?.length === 1 ? "port" : "ports"}
-        </code>
-        {node.ports?.map((port, index) => (
-          <React.Fragment key={node.id + index}>
-            <ChevronsLeftRightEllipsis size={16} className="stroke-lime-400" />
-            <code className="text-xs rounded text-lime-400">{port}</code>
-          </React.Fragment>
-        ))}
-      </div>
-      <div
-        className="px-2 py-1 text-xs flex items-center justify-center outline outline-1 outline-offset-4 outline-emerald-200/20 bg-emerald-500 rounded-full bottom-0 left-1/2 absolute translate-y-1/2 -translate-x-1/2 z-10 cursor-pointer"
+      {/* <div
+        className="px-1 py-2 text-xs flex items-center justify-center bg-emerald-500 rounded-full bottom-1/2 right-0 absolute translate-y-1/2 translate-x-1/2 z-10 cursor-pointer"
         onClick={() => handleNodeClick(node.name)}
-      />
-      {selectedNode === node.id && (
+      /> */}
+      {/* {selectedNode === node.id && (
         <motion.div
           layoutId="selection"
-          className="absolute w-full h-full left-0 top-0 border border-lime-300/50 border-dashed bg-lime-300/0 rounded-xl pointer-events-none"
-        >
-          <div className="absolute border-lime-300 w-3 h-3 border-t-2 border-l-2 -left-3 -top-3" />
-          <div className="absolute border-lime-300 w-3 h-3 border-t-2 border-r-2 -right-3 -top-3" />
-          <div className="absolute border-lime-300 w-3 h-3 border-b-2 border-l-2 -left-3 -bottom-3" />
-          <div className="absolute border-lime-300 w-3 h-3 border-b-2 border-r-2 -right-3 -bottom-3" />
-        </motion.div>
-      )}
+          className="absolute w-full h-full left-0 top-0 outline-double outline-1 outline-emerald-300 outline-offset-[20px] border-dashed rounded-xl pointer-events-none"
+        />
+      )} */}
     </motion.div>
   );
 };

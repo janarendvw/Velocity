@@ -23,7 +23,7 @@ export type ServiceType = {
   deploy?: string;
 };
 
-type Volume = {
+export type VolumeType = {
   mountPath?: string;
   driver?: string;
 };
@@ -36,7 +36,7 @@ export type NodeType = {
   width?: number;
   height?: number;
   ports?: string[];
-  data?: ServiceType & Volume;
+  data?: ServiceType & VolumeType;
   type: "service" | "volume";
 };
 
@@ -144,7 +144,7 @@ export const createNodeAtom = atom(
       x: number;
       y: number;
       type: "service" | "volume";
-      data: ServiceType & Volume;
+      data: ServiceType & VolumeType;
     }
   ) => {
     const currentNodes = get(nodesAtom);
