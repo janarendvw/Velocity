@@ -26,7 +26,7 @@ export const useParseYaml = () => {
     };
 
     const extractCommentsAsArray = (yamlString: string) => {
-      const comments = yamlString.match(/^#edge:.*$/gm);
+      const comments = yamlString.match(/^#(edge|volume):.*$/gm);
       return comments ? comments : [];
     };
 
@@ -34,13 +34,22 @@ export const useParseYaml = () => {
 
     const convertCommentsToEdges = (comments: string[]) => {
       const edges: EdgeType[] = comments.map((comment, index) => {
-        const edgeArray = comment.split(" ");
+        // Check if there's a description and/or color after pipe characters
+        const parts = comment.split("|").map((s) => s.trim());
+        const edgePart = parts[0];
+        const description = parts[1] || undefined;
+        const color = parts[2] || undefined;
+        const edgeArray = edgePart.split(" ");
+        const edgeType = edgeArray[0] === "#volume:" ? "volume" : "edge";
         const from = edgeArray[1];
         const to = edgeArray[3];
         return {
           id: `edge-${index}`,
           source: from,
           target: to,
+          description,
+          color,
+          type: edgeType as "edge" | "volume",
         };
       });
       return edges;
@@ -94,17 +103,12 @@ export const useParseYaml = () => {
       }
     );
 
-    // Transform volumes
-    const bindMountedVolumes = parsedYaml.volumes
+    // Transform volumes - include ALL volumes (both named and configured)
+    const allVolumes = parsedYaml.volumes
       ? Object.entries(parsedYaml.volumes).flatMap(([name, volume]) => {
           // Handle empty volume mappings
           const volumeData =
             typeof volume === "object" && volume !== null ? volume : {};
-
-          // Skip named volumes (volumes without specific configuration)
-          if (Object.keys(volumeData).length === 0) {
-            return []; // Skip this volume by returning an empty array
-          }
 
           const node = nodes.find((node) => node.name === name);
 
@@ -120,7 +124,7 @@ export const useParseYaml = () => {
               },
             ];
           } else {
-            // Create a new node for non-existing volume
+            // Create a new node for non-existing volume (including named volumes)
             return [
               {
                 name,
@@ -142,27 +146,60 @@ export const useParseYaml = () => {
       ...convertCommentsToEdges(comments),
     ];
 
+    // Extract volume names from #volume: comments and create nodes for them (fallback)
+    const volumeComments = comments.filter((c) => c.startsWith("#volume:"));
+    const volumeNodesFromEdges = volumeComments.flatMap((comment) => {
+      const parts = comment.split("|").map((s) => s.trim());
+      const edgePart = parts[0];
+      const edgeArray = edgePart.split(" ");
+      const volumeName = edgeArray[1]; // source is the volume name
+
+      // Check if this volume already exists in allVolumes or nodes
+      const existsInAllVolumes = allVolumes.some((v) => v.name === volumeName);
+      const existingNode = nodes.find((node) => node.name === volumeName);
+      if (existsInAllVolumes || existingNode) {
+        return [];
+      }
+
+      // Create a new volume node
+      return [
+        {
+          name: volumeName,
+          id: `volume-${volumeName}`,
+          type: "volume" as const,
+          data: {
+            mountPath: "",
+            driver: "",
+          },
+          x: 0,
+          y: 0,
+        },
+      ];
+    });
+
     setEdges(allEdges);
 
     // Update the nodes atom with new nodes
     setNodes((prevNodes) => {
+      const allNewNodes = [...parsedServices, ...allVolumes, ...volumeNodesFromEdges];
       const updatedNodes = [
         ...prevNodes.filter((node) =>
-          [...parsedServices, ...bindMountedVolumes].some(
-            (n) => n.name === node.name
-          )
+          allNewNodes.some((n) => n.name === node.name)
         ),
         ...parsedServices.filter(
           (s) => !prevNodes.some((n) => n.name === s.name)
         ),
-        ...bindMountedVolumes.filter(
+        ...allVolumes.filter(
+          (v) => !prevNodes.some((n) => n.name === v.name)
+        ),
+        ...volumeNodesFromEdges.filter(
           (v) => !prevNodes.some((n) => n.name === v.name)
         ),
       ];
       return updatedNodes;
     });
 
-    return { services: parsedServices, volumes: bindMountedVolumes };
+    return { services: parsedServices, volumes: allVolumes };
   };
 
   return { parseYaml };

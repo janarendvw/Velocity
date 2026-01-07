@@ -5,6 +5,9 @@ export type EdgeType = {
   id: string;
   source: NodeType["name"];
   target: NodeType["name"];
+  description?: string;
+  color?: string;
+  type?: "edge" | "volume";
 };
 
 export const tempEdgeAtom = atom<{

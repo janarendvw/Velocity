@@ -9,8 +9,8 @@ export const useGenerateYaml = () => {
 
   // Check of een edge een volume betreft
   const isVolumeEdge = (edge: { source: string; target: string }) => {
-    const sourceNode = nodes.find((node) => node.id === edge.source);
-    const targetNode = nodes.find((node) => node.id === edge.target);
+    const sourceNode = nodes.find((node) => node.name === edge.source);
+    const targetNode = nodes.find((node) => node.name === edge.target);
     return sourceNode?.type === "volume" || targetNode?.type === "volume";
   };
 
@@ -93,11 +93,19 @@ export const useGenerateYaml = () => {
 
   // Genereer comments als een aparte string
   const edgeComments = edges
-    .map((edge) =>
-      isVolumeEdge(edge)
-        ? `#volume: ${edge.source} -> ${edge.target}`
-        : `#edge: ${edge.source} -> ${edge.target}`
-    ) // Maak een commentaarregel
+    .map((edge) => {
+      // Use stored edge type if available, otherwise fall back to detection
+      const isVolume = edge.type === "volume" || isVolumeEdge(edge);
+      const prefix = isVolume ? "#volume:" : "#edge:";
+      let result = `${prefix} ${edge.source} -> ${edge.target}`;
+      if (edge.description || edge.color) {
+        result += ` | ${edge.description || ""}`;
+      }
+      if (edge.color) {
+        result += ` | ${edge.color}`;
+      }
+      return result;
+    })
     .join("\n");
 
   // Combineer comments en YAML-body
